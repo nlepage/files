@@ -1,0 +1,67 @@
+alias ll='ls -al'
+
+alias g='git'
+__git_complete g __git_main
+alias gs='g status'
+__git_complete gs _git_status
+alias ga='g add'
+__git_complete ga _git_add
+alias grm='g rm'
+__git_complete grm _git_rm
+alias gc='g commit'
+__git_complete gc _git_commit
+alias gcne='gc --amend --no-edit'
+__git_complete gcne _git_commit
+alias gph='g push'
+__git_complete gph _git_push
+alias gphf='gph --force-with-lease --force-if-includes'
+__git_complete gphf _git_push
+alias gp='g pull'
+__git_complete gp _git_pull
+alias gpr='gp --rebase'
+alias gf='g fetch'
+__git_complete gf _git_fetch
+alias grb='g rebase'
+__git_complete grb _git_rebase
+alias grbd='grb $(git branch -lr --format="%(symref:lstrip=2)" origin/HEAD)'
+__git_complete grbd _git_rebase
+alias gb='g branch'
+__git_complete gb _git_branch
+alias gbug='gb -vv | grep '"'"'origin/.*: gone]'"'"' | awk '"'"'{print $1}'"'"''
+alias gbdug='gbug | xargs -I {} git branch -D {}'
+alias gmv='g mv'
+__git_complete gmv _git_mv
+alias gcp='g cherry-pick'
+__git_complete gcp _git_cherry_pick
+alias gl='g log --oneline --graph --decorate'
+__git_complete gl _git_log
+alias gm='g merge'
+__git_complete gm _git_merge
+alias gd='g diff'
+__git_complete gd _git_diff
+function gdc() {
+  gd "${1-HEAD}~" "${1-HEAD}" ${@:2}
+}
+__git_complete gdc _git_diff
+alias gds='gd --staged'
+__git_complete gds _git_diff
+alias gr='g restore'
+__git_complete gr _git_restore
+alias gsw='g switch'
+__git_complete gsw _git_switch
+alias gswc='gsw -c'
+__git_complete gswc _git_switch
+gswb() {
+  g reflog | grep checkout: | sed -n -e 's/.*moving from \(\S*\).*/\1/p' | awk '!seen[$0]++' | xargs -I{} bash -c "git show-ref --verify --quiet 'refs/heads/{}' && echo '{}'" | fzf | xargs git switch
+}
+gswr() {
+  gb -r | grep -v origin/HEAD | sed -n -e 's/  origin\///p' | xargs -I{} bash -c "! git show-ref --verify --quiet 'refs/heads/{}' && echo '{}'" | fzf | xargs git switch
+}
+alias grt='g reset'
+__git_complete grt _git_reset
+alias grth='grt --hard'
+__git_complete grth _git_reset
+alias grtu='grth $(gb -l --format="%(upstream:lstrip=2)" $(gb --show-current))'
+alias gswd='gsw $(gb -lr --format="%(symref:lstrip=3)" origin/HEAD)'
+alias gcd='cd $(git rev-parse --show-toplevel)'
+
